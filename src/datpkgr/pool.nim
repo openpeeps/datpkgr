@@ -36,7 +36,7 @@ proc poolSizeFor*(nJobs: int): int =
   max(1, min(nJobs, cpus))
 
 proc runPoolStreaming*[J, R](jobs: seq[J],
-    worker: proc(job: J, progress: Chan[ProgressEvent]): R {.gcsafe.},
+    worker: proc(job: J, progress: Sender[ProgressEvent]): R {.gcsafe.},
     onResult: proc(idx: int, res: R)):
     tuple[results: seq[R], progress: seq[ProgressEvent]] =
   ## Like `runPool`, but `onResult` fires on the calling thread as each result
@@ -55,29 +55,32 @@ proc runPoolStreaming*[J, R](jobs: seq[J],
     PJ = tuple[idx: int, job: J]
     PR = tuple[idx: int, res: R]
   let nWorkers = poolSizeFor(jobs.len)
-  var jobCh = newChan[PJ](jobs.len + nWorkers + 1)
-  var resCh = newChan[PR](jobs.len + 1)
-  var progCh = newChan[ProgressEvent](jobs.len * 2 + nWorkers + 1)
-  type Args = tuple[jobCh: Chan[PJ], resCh: Chan[PR],
-                    progCh: Chan[ProgressEvent],
+  let (jobSend, jobRecv) = newChan[PJ](jobs.len + nWorkers + 1)
+  let (resSend, resRecv) = newChan[PR](jobs.len + 1)
+  let (progSend, progRecv) = newChan[ProgressEvent](jobs.len * 2 + nWorkers + 1)
+  type Args = tuple[jobRecv: Receiver[PJ], resSend: Sender[PR],
+                    progSend: Sender[ProgressEvent],
                     worker: proc(job: J,
-                      progress: Chan[ProgressEvent]): R {.gcsafe.}]
+                      progress: Sender[ProgressEvent]): R {.gcsafe.}]
   proc loop(args: Args) {.thread.} =
     while true:
-      let pj = args.jobCh.recv()
+      # NB: threading-0.3.0 `recv(): T` / `recv(dst)` are broken upstream
+      # (`const tmp` has no address); `recvIso` blocks identically and works.
+      var isoPj = args.jobRecv.recvIso()
+      let pj = isoPj.extract()
       if pj.idx < 0:
         break
-      let r = args.worker(pj.job, args.progCh)
-      args.resCh.send(isolate((idx: pj.idx, res: r)))
+      let r = args.worker(pj.job, args.progSend)
+      discard args.resSend.send(isolate((idx: pj.idx, res: r)))
   for i, j in jobs:
-    jobCh.send(isolate((idx: i, job: j)))
+    discard jobSend.send(isolate((idx: i, job: j)))
   var threads = newSeq[Thread[Args]](nWorkers)
-  let args: Args = (jobCh, resCh, progCh, worker)
+  let args: Args = (jobRecv, resSend, progSend, worker)
   for t in threads.mitems:
     createThread(t, loop, args)
   # Stop pills: one per worker, queued behind all real jobs.
   for _ in 0 ..< nWorkers:
-    jobCh.send(isolate((idx: -1, job: jobs[0])))
+    discard jobSend.send(isolate((idx: -1, job: jobs[0])))
   # Drain while the workers are still running: every job produces exactly one
   # result, so receiving `jobs.len` of them means each worker has already sent
   # and only has to pick up its stop pill. Joining first would sit here until
@@ -85,17 +88,18 @@ proc runPoolStreaming*[J, R](jobs: seq[J],
   result.results = newSeq[R](jobs.len)
   var ev: ProgressEvent
   for _ in 0 ..< jobs.len:
-    let pr = resCh.recv()
+    var isoPr = resRecv.recvIso()
+    let pr = isoPr.extract()
     result.results[pr.idx] = pr.res
     onResult(pr.idx, pr.res)
-    while progCh.tryRecv(ev):
+    while progRecv.tryRecv(ev):
       result.progress.add(ev)
       ev = ProgressEvent()
   for t in threads.mitems:
     joinThread(t)
 
 proc runPool*[J, R](jobs: seq[J],
-    worker: proc(job: J, progress: Chan[ProgressEvent]): R {.gcsafe.}):
+    worker: proc(job: J, progress: Sender[ProgressEvent]): R {.gcsafe.}):
     tuple[results: seq[R], progress: seq[ProgressEvent]] =
   ## Runs `worker` over `jobs` on a bounded std-thread pool and joins.
   ## Results come back in input order; progress events come back in channel

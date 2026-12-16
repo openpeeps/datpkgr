@@ -362,7 +362,7 @@ type
   TagFetchRes* = tuple[idx: int, ok: bool]
 
 proc fetchTagsJob*(job: TagFetchJob,
-    progress: Chan[ProgressEvent]): TagFetchRes {.gcsafe.} =
+    progress: Sender[ProgressEvent]): TagFetchRes {.gcsafe.} =
   ## Pool worker for `discoverVersionsBatch`: ensures the package is present
   ## in `_cache` — cloning on a miss, fetching new tags on an existing clone
   ## when `refresh` is set — then lists its local git tags. Non-interactive

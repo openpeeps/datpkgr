@@ -253,7 +253,7 @@ proc installResolvedPkg(job: InstallJob): bool {.gcsafe.} =
     return false
 
 proc installWorker*(job: InstallJob,
-    progress: Chan[ProgressEvent]): bool {.gcsafe.} =
+    progress: Sender[ProgressEvent]): bool {.gcsafe.} =
   ## Pool worker: announces the start through the progress channel (replayed
   ## on the caller's thread post-join, resolved from the caller's own jobs
   ## via `idx` per the pool.nim contract), then checks out and copies.
