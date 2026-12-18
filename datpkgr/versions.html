@@ -110,7 +110,7 @@
 
 </ul>
 <ul class="simple nested-toc-section">fetchTagsJob
-  <li><a class="reference" href="#fetchTagsJob%2CTagFetchJob%2CChan%5BProgressEvent%5D" title="fetchTagsJob(job: TagFetchJob; progress: Chan[ProgressEvent]): TagFetchRes">fetchTagsJob(job: TagFetchJob; progress: Chan[ProgressEvent]): TagFetchRes</a></li>
+  <li><a class="reference" href="#fetchTagsJob%2CTagFetchJob%2CSender%5BProgressEvent%5D" title="fetchTagsJob(job: TagFetchJob; progress: Sender[ProgressEvent]): TagFetchRes">fetchTagsJob(job: TagFetchJob; progress: Sender[ProgressEvent]): TagFetchRes</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">findLocalTags
@@ -283,8 +283,8 @@
 
 </div>
 <div id="fetchTagsJob-procs-all">
-  <div id="fetchTagsJob,TagFetchJob,Chan[ProgressEvent]">
-  <dt><pre><span class="Keyword">proc</span> <a href="#fetchTagsJob%2CTagFetchJob%2CChan%5BProgressEvent%5D"><span class="Identifier">fetchTagsJob</span></a><span class="Other">(</span><span class="Identifier">job</span><span class="Other">:</span> <a href="#TagFetchJob"><span class="Identifier">TagFetchJob</span></a><span class="Other">;</span> <span class="Identifier">progress</span><span class="Other">:</span> <span class="Identifier">Chan</span><span class="Other">[</span><a href="pool.html#ProgressEvent"><span class="Identifier">ProgressEvent</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <a href="#TagFetchRes"><span class="Identifier">TagFetchRes</span></a> {.
+  <div id="fetchTagsJob,TagFetchJob,Sender[ProgressEvent]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#fetchTagsJob%2CTagFetchJob%2CSender%5BProgressEvent%5D"><span class="Identifier">fetchTagsJob</span></a><span class="Other">(</span><span class="Identifier">job</span><span class="Other">:</span> <a href="#TagFetchJob"><span class="Identifier">TagFetchJob</span></a><span class="Other">;</span> <span class="Identifier">progress</span><span class="Other">:</span> <span class="Identifier">Sender</span><span class="Other">[</span><a href="pool.html#ProgressEvent"><span class="Identifier">ProgressEvent</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <a href="#TagFetchRes"><span class="Identifier">TagFetchRes</span></a> {.
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">gcsafe</span><span class="Other">,</span> <span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadDirEffect</span><span class="Other">,</span> <span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">,</span>
                                <span class="Identifier">TimeEffect</span><span class="Other">,</span> <span class="Identifier">ExecIOEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">,</span>
                                <span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
@@ -466,7 +466,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-24 16:09:36 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-18 21:39:57 UTC</small>
       </div>
     </div>
   </div>

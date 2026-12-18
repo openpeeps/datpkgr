@@ -82,19 +82,19 @@
 
 </ul>
 <ul class="simple nested-toc-section">runPool
-  <li><a class="reference" href="#runPool%2Cseq%5BJ%5D%2Cproc%28J%2CChan%5BProgressEvent%5D%29" title="runPool[J, R](jobs: seq[J];
-              worker: proc (job: J; progress: Chan[ProgressEvent]): R {.gcsafe.}): tuple[
-    results: seq[R], progress: seq[ProgressEvent]]">runPool[J, R](jobs: seq[J];
-              worker: proc (job: J; progress: Chan[ProgressEvent]): R {.gcsafe.}): tuple[
-    results: seq[R], progress: seq[ProgressEvent]]</a></li>
+  <li><a class="reference" href="#runPool%2Cseq%5BJ%5D%2Cproc%28J%2CSender%5BProgressEvent%5D%29" title="runPool[J, R](jobs: seq[J]; worker: proc (job: J;
+    progress: Sender[ProgressEvent]): R {.gcsafe.}): tuple[results: seq[R],
+    progress: seq[ProgressEvent]]">runPool[J, R](jobs: seq[J]; worker: proc (job: J;
+    progress: Sender[ProgressEvent]): R {.gcsafe.}): tuple[results: seq[R],
+    progress: seq[ProgressEvent]]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">runPoolStreaming
-  <li><a class="reference" href="#runPoolStreaming%2Cseq%5BJ%5D%2Cproc%28J%2CChan%5BProgressEvent%5D%29%2Cproc%28int%2CR%29" title="runPoolStreaming[J, R](jobs: seq[J]; worker: proc (job: J;
-    progress: Chan[ProgressEvent]): R {.gcsafe.};
+  <li><a class="reference" href="#runPoolStreaming%2Cseq%5BJ%5D%2Cproc%28J%2CSender%5BProgressEvent%5D%29%2Cproc%28int%2CR%29" title="runPoolStreaming[J, R](jobs: seq[J]; worker: proc (job: J;
+    progress: Sender[ProgressEvent]): R {.gcsafe.};
                        onResult: proc (idx: int; res: R)): tuple[
     results: seq[R], progress: seq[ProgressEvent]]">runPoolStreaming[J, R](jobs: seq[J]; worker: proc (job: J;
-    progress: Chan[ProgressEvent]): R {.gcsafe.};
+    progress: Sender[ProgressEvent]): R {.gcsafe.};
                        onResult: proc (idx: int; res: R)): tuple[
     results: seq[R], progress: seq[ProgressEvent]]</a></li>
 
@@ -152,9 +152,9 @@
 
 </div>
 <div id="runPool-procs-all">
-  <div id="runPool,seq[J],proc(J,Chan[ProgressEvent])">
-  <dt><pre><span class="Keyword">proc</span> <a href="#runPool%2Cseq%5BJ%5D%2Cproc%28J%2CChan%5BProgressEvent%5D%29"><span class="Identifier">runPool</span></a><span class="Other">[</span><span class="Identifier">J</span><span class="Other">,</span> <span class="Identifier">R</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">jobs</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">J</span><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">worker</span><span class="Other">:</span> <span class="Keyword">proc</span> <span class="Other">(</span><span class="Identifier">job</span><span class="Other">:</span> <span class="Identifier">J</span><span class="Other">;</span>
-    <span class="Identifier">progress</span><span class="Other">:</span> <span class="Identifier">Chan</span><span class="Other">[</span><a href="#ProgressEvent"><span class="Identifier">ProgressEvent</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">R</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">gcsafe</span></span>.}<span class="Other">)</span><span class="Other">:</span> <span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">results</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">R</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="runPool,seq[J],proc(J,Sender[ProgressEvent])">
+  <dt><pre><span class="Keyword">proc</span> <a href="#runPool%2Cseq%5BJ%5D%2Cproc%28J%2CSender%5BProgressEvent%5D%29"><span class="Identifier">runPool</span></a><span class="Other">[</span><span class="Identifier">J</span><span class="Other">,</span> <span class="Identifier">R</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">jobs</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">J</span><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">worker</span><span class="Other">:</span> <span class="Keyword">proc</span> <span class="Other">(</span><span class="Identifier">job</span><span class="Other">:</span> <span class="Identifier">J</span><span class="Other">;</span>
+    <span class="Identifier">progress</span><span class="Other">:</span> <span class="Identifier">Sender</span><span class="Other">[</span><a href="#ProgressEvent"><span class="Identifier">ProgressEvent</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">R</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">gcsafe</span></span>.}<span class="Other">)</span><span class="Other">:</span> <span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">results</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">R</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">progress</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#ProgressEvent"><span class="Identifier">ProgressEvent</span></a><span class="Other">]</span><span class="Other">]</span></pre></dt>
   <dd>
     
@@ -165,9 +165,9 @@
 
 </div>
 <div id="runPoolStreaming-procs-all">
-  <div id="runPoolStreaming,seq[J],proc(J,Chan[ProgressEvent]),proc(int,R)">
-  <dt><pre><span class="Keyword">proc</span> <a href="#runPoolStreaming%2Cseq%5BJ%5D%2Cproc%28J%2CChan%5BProgressEvent%5D%29%2Cproc%28int%2CR%29"><span class="Identifier">runPoolStreaming</span></a><span class="Other">[</span><span class="Identifier">J</span><span class="Other">,</span> <span class="Identifier">R</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">jobs</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">J</span><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">worker</span><span class="Other">:</span> <span class="Keyword">proc</span> <span class="Other">(</span><span class="Identifier">job</span><span class="Other">:</span> <span class="Identifier">J</span><span class="Other">;</span>
-    <span class="Identifier">progress</span><span class="Other">:</span> <span class="Identifier">Chan</span><span class="Other">[</span><a href="#ProgressEvent"><span class="Identifier">ProgressEvent</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">R</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">gcsafe</span></span>.}<span class="Other">;</span>
+  <div id="runPoolStreaming,seq[J],proc(J,Sender[ProgressEvent]),proc(int,R)">
+  <dt><pre><span class="Keyword">proc</span> <a href="#runPoolStreaming%2Cseq%5BJ%5D%2Cproc%28J%2CSender%5BProgressEvent%5D%29%2Cproc%28int%2CR%29"><span class="Identifier">runPoolStreaming</span></a><span class="Other">[</span><span class="Identifier">J</span><span class="Other">,</span> <span class="Identifier">R</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">jobs</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">J</span><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">worker</span><span class="Other">:</span> <span class="Keyword">proc</span> <span class="Other">(</span><span class="Identifier">job</span><span class="Other">:</span> <span class="Identifier">J</span><span class="Other">;</span>
+    <span class="Identifier">progress</span><span class="Other">:</span> <span class="Identifier">Sender</span><span class="Other">[</span><a href="#ProgressEvent"><span class="Identifier">ProgressEvent</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">R</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">gcsafe</span></span>.}<span class="Other">;</span>
                             <span class="Identifier">onResult</span><span class="Other">:</span> <span class="Keyword">proc</span> <span class="Other">(</span><span class="Identifier">idx</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">;</span> <span class="Identifier">res</span><span class="Other">:</span> <span class="Identifier">R</span><span class="Other">)</span><span class="Other">)</span><span class="Other">:</span> <span class="Keyword">tuple</span><span class="Other">[</span>
     <span class="Identifier">results</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">R</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">progress</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#ProgressEvent"><span class="Identifier">ProgressEvent</span></a><span class="Other">]</span><span class="Other">]</span></pre></dt>
   <dd>
@@ -188,7 +188,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-24 16:09:36 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-18 21:39:56 UTC</small>
       </div>
     </div>
   </div>

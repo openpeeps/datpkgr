@@ -269,7 +269,7 @@
           </ul></dd>
 <dt><a name="fetchTagsJob" href="#fetchTagsJob"><span>fetchTagsJob:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="versions: proc fetchTagsJob(job: TagFetchJob; progress: Chan[ProgressEvent]): TagFetchRes" href="datpkgr/versions.html#fetchTagsJob%2CTagFetchJob%2CChan%5BProgressEvent%5D">versions: proc fetchTagsJob(job: TagFetchJob; progress: Chan[ProgressEvent]): TagFetchRes</a></li>
+          data-doc-search-tag="versions: proc fetchTagsJob(job: TagFetchJob; progress: Sender[ProgressEvent]): TagFetchRes" href="datpkgr/versions.html#fetchTagsJob%2CTagFetchJob%2CSender%5BProgressEvent%5D">versions: proc fetchTagsJob(job: TagFetchJob; progress: Sender[ProgressEvent]): TagFetchRes</a></li>
           </ul></dd>
 <dt><a name="findLocalTags" href="#findLocalTags"><span>findLocalTags:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -413,7 +413,7 @@
           </ul></dd>
 <dt><a name="installWorker" href="#installWorker"><span>installWorker:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="operations: proc installWorker(job: InstallJob; progress: Chan[ProgressEvent]): bool" href="datpkgr/operations.html#installWorker%2CInstallJob%2CChan%5BProgressEvent%5D">operations: proc installWorker(job: InstallJob; progress: Chan[ProgressEvent]): bool</a></li>
+          data-doc-search-tag="operations: proc installWorker(job: InstallJob; progress: Sender[ProgressEvent]): bool" href="datpkgr/operations.html#installWorker%2CInstallJob%2CSender%5BProgressEvent%5D">operations: proc installWorker(job: InstallJob; progress: Sender[ProgressEvent]): bool</a></li>
           </ul></dd>
 <dt><a name="isDevelopAvailable" href="#isDevelopAvailable"><span>isDevelopAvailable:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -745,19 +745,19 @@
           </ul></dd>
 <dt><a name="runPool" href="#runPool"><span>runPool:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="pool: proc runPool[J, R](jobs: seq[J];
-              worker: proc (job: J; progress: Chan[ProgressEvent]): R {.gcsafe.}): tuple[
-    results: seq[R], progress: seq[ProgressEvent]]" href="datpkgr/pool.html#runPool%2Cseq%5BJ%5D%2Cproc%28J%2CChan%5BProgressEvent%5D%29">pool: proc runPool[J, R](jobs: seq[J];
-              worker: proc (job: J; progress: Chan[ProgressEvent]): R {.gcsafe.}): tuple[
-    results: seq[R], progress: seq[ProgressEvent]]</a></li>
+          data-doc-search-tag="pool: proc runPool[J, R](jobs: seq[J]; worker: proc (job: J;
+    progress: Sender[ProgressEvent]): R {.gcsafe.}): tuple[results: seq[R],
+    progress: seq[ProgressEvent]]" href="datpkgr/pool.html#runPool%2Cseq%5BJ%5D%2Cproc%28J%2CSender%5BProgressEvent%5D%29">pool: proc runPool[J, R](jobs: seq[J]; worker: proc (job: J;
+    progress: Sender[ProgressEvent]): R {.gcsafe.}): tuple[results: seq[R],
+    progress: seq[ProgressEvent]]</a></li>
           </ul></dd>
 <dt><a name="runPoolStreaming" href="#runPoolStreaming"><span>runPoolStreaming:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="pool: proc runPoolStreaming[J, R](jobs: seq[J]; worker: proc (job: J;
-    progress: Chan[ProgressEvent]): R {.gcsafe.};
+    progress: Sender[ProgressEvent]): R {.gcsafe.};
                        onResult: proc (idx: int; res: R)): tuple[
-    results: seq[R], progress: seq[ProgressEvent]]" href="datpkgr/pool.html#runPoolStreaming%2Cseq%5BJ%5D%2Cproc%28J%2CChan%5BProgressEvent%5D%29%2Cproc%28int%2CR%29">pool: proc runPoolStreaming[J, R](jobs: seq[J]; worker: proc (job: J;
-    progress: Chan[ProgressEvent]): R {.gcsafe.};
+    results: seq[R], progress: seq[ProgressEvent]]" href="datpkgr/pool.html#runPoolStreaming%2Cseq%5BJ%5D%2Cproc%28J%2CSender%5BProgressEvent%5D%29%2Cproc%28int%2CR%29">pool: proc runPoolStreaming[J, R](jobs: seq[J]; worker: proc (job: J;
+    progress: Sender[ProgressEvent]): R {.gcsafe.};
                        onResult: proc (idx: int; res: R)): tuple[
     results: seq[R], progress: seq[ProgressEvent]]</a></li>
           </ul></dd>
@@ -967,7 +967,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-24 16:09:36 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-18 21:39:57 UTC</small>
       </div>
     </div>
   </div>

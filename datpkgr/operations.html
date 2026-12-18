@@ -134,7 +134,7 @@
 
 </ul>
 <ul class="simple nested-toc-section">installWorker
-  <li><a class="reference" href="#installWorker%2CInstallJob%2CChan%5BProgressEvent%5D" title="installWorker(job: InstallJob; progress: Chan[ProgressEvent]): bool">installWorker(job: InstallJob; progress: Chan[ProgressEvent]): bool</a></li>
+  <li><a class="reference" href="#installWorker%2CInstallJob%2CSender%5BProgressEvent%5D" title="installWorker(job: InstallJob; progress: Sender[ProgressEvent]): bool">installWorker(job: InstallJob; progress: Sender[ProgressEvent]): bool</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">isGitUrl
@@ -400,8 +400,8 @@
 
 </div>
 <div id="installWorker-procs-all">
-  <div id="installWorker,InstallJob,Chan[ProgressEvent]">
-  <dt><pre><span class="Keyword">proc</span> <a href="#installWorker%2CInstallJob%2CChan%5BProgressEvent%5D"><span class="Identifier">installWorker</span></a><span class="Other">(</span><span class="Identifier">job</span><span class="Other">:</span> <span class="Identifier">InstallJob</span><span class="Other">;</span> <span class="Identifier">progress</span><span class="Other">:</span> <span class="Identifier">Chan</span><span class="Other">[</span><a href="pool.html#ProgressEvent"><span class="Identifier">ProgressEvent</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.
+  <div id="installWorker,InstallJob,Sender[ProgressEvent]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#installWorker%2CInstallJob%2CSender%5BProgressEvent%5D"><span class="Identifier">installWorker</span></a><span class="Other">(</span><span class="Identifier">job</span><span class="Other">:</span> <span class="Identifier">InstallJob</span><span class="Other">;</span> <span class="Identifier">progress</span><span class="Other">:</span> <span class="Identifier">Sender</span><span class="Other">[</span><a href="pool.html#ProgressEvent"><span class="Identifier">ProgressEvent</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">gcsafe</span><span class="Other">,</span> <span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">,</span> <span class="Identifier">TimeEffect</span><span class="Other">,</span>
                                <span class="Identifier">ExecIOEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">,</span> <span class="Identifier">WriteIOEffect</span><span class="Other">,</span>
                                <span class="Identifier">ReadDirEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
@@ -671,7 +671,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-24 16:09:36 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-18 21:39:57 UTC</small>
       </div>
     </div>
   </div>

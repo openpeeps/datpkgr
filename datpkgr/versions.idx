@@ -12,7 +12,7 @@ nim	cachedVersions	datpkgr/versions.html#cachedVersions,DatpkgrConfig,string	pro
 nim	discoverVersions	datpkgr/versions.html#discoverVersions,DatpkgrConfig,string,string	proc discoverVersions(cfg: DatpkgrConfig; name, url: string; refresh = false;\n                 cloneOnMiss = true): seq[DiscoveredVersion]		303
 nim	TagFetchJob	datpkgr/versions.html#TagFetchJob	tuple TagFetchJob		360
 nim	TagFetchRes	datpkgr/versions.html#TagFetchRes	tuple TagFetchRes		362
-nim	fetchTagsJob	datpkgr/versions.html#fetchTagsJob,TagFetchJob,Chan[ProgressEvent]	proc fetchTagsJob(job: TagFetchJob; progress: Chan[ProgressEvent]): TagFetchRes		364
+nim	fetchTagsJob	datpkgr/versions.html#fetchTagsJob,TagFetchJob,Sender[ProgressEvent]	proc fetchTagsJob(job: TagFetchJob; progress: Sender[ProgressEvent]): TagFetchRes		364
 nim	installedVersionsForReuse	datpkgr/versions.html#installedVersionsForReuse,DatpkgrConfig,string	proc installedVersionsForReuse(cfg: DatpkgrConfig; name: string): seq[\n    DiscoveredVersion]		392
 nim	isTaglessCached	datpkgr/versions.html#isTaglessCached,DatpkgrConfig,string	proc isTaglessCached(cfg: DatpkgrConfig; name: string): bool		425
 nim	discoverVersionsBatch	datpkgr/versions.html#discoverVersionsBatch,DatpkgrConfig,openArray[PkgRef],proc(string,int,bool)	proc discoverVersionsBatch(cfg: DatpkgrConfig; pkgs: openArray[PkgRef];\n                      refresh = false; onDone: proc (name: string;\n    versions: int; cached: bool) = nil): Table[string, seq[DiscoveredVersion]]		447
