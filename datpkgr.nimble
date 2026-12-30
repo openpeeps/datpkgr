@@ -1,6 +1,6 @@
 # Package
 
-version       = "0.1.14"
+version       = "0.1.15"
 author        = "George Lemon"
 description   = "App/Lang-agnostic package manager library"
 license       = "MIT"
