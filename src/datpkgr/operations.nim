@@ -230,10 +230,15 @@ proc manifestForJob(job: InstallJob): Manifest =
   extra["skipFiles"] = arrSkipFiles
   result = Manifest(path: job.manifestPath, extra: extra)
 
-proc installResolvedPkg(job: InstallJob): bool {.gcsafe.} =
+proc checkoutJob(job: InstallJob): bool =
+  ## Pin the job's cache clone to its ref/version. Returns false only when a
+  ## ref checkout fails (version checkouts fall back to HEAD, as before).
+  ## installResolvedPkg calls this again inside the worker so the pool copy
+  ## stays self-contained; the repeat checkout is idempotent. The install
+  ## path also calls it on the main thread before a before-install hook so
+  ## the hook sees the exact tree being installed.
   if job.refStr.len > 0:
-    if not checkoutRefRaw(job.cacheDir, job.refStr, job.refresh, job.allowSubmodules):
-      return false
+    return checkoutRefRaw(job.cacheDir, job.refStr, job.refresh, job.allowSubmodules)
   elif job.verStr == "HEAD":
     # Tagless repo: pin the working copy to the default branch HEAD so a
     # stale tag checkout from a previous run can never leak in.
@@ -243,8 +248,13 @@ proc installResolvedPkg(job: InstallJob): bool {.gcsafe.} =
     if tag.len > 0:
       discard checkoutTagRaw(job.cacheDir, tag, job.allowSubmodules)
     else:
-      # No tag matches (tagless repo seen via manifest version) — HEAD.
+      # No tag matches (tagless repo seen via manifest version): HEAD.
       discard checkoutHeadRaw(job.cacheDir, job.refresh, job.allowSubmodules)
+  true
+
+proc installResolvedPkg(job: InstallJob): bool {.gcsafe.} =
+  if not checkoutJob(job):
+    return false
   try:
     let m = manifestForJob(job)
     installCleanCopy(job.cacheDir, job.verDir, m)
@@ -336,9 +346,22 @@ proc installPackage*(cfg: DatpkgrConfig, pkgName: string, pkgRef: string = "",
     backend = "c", sourceFilter: string = "",
     buildHook: proc(pkgName: string, preferRef: string, backend: string): bool = nil,
     suppressSummary = false, depsOnly = false, showTree = true,
-    directRoots: seq[ClosureRoot] = @[]): bool =
+    directRoots: seq[ClosureRoot] = @[],
+    beforeInstallHook: proc(pkgName: string, srcDir: string): bool = nil,
+    afterInstallHook: proc(pkgName: string, installDir: string): bool = nil,
+    hasInstallHook: proc(pkgName: string, dir: string, before: bool): bool = nil): bool =
   ## Generic install via cfg. Returns true on success.
   ## `buildHook` is opt-in (builder stays in clue).
+  ## `beforeInstallHook`/`afterInstallHook` are opt-in nimble-style install
+  ## hooks (the nimscript runner stays in clue): before runs on the main
+  ## thread in the checked-out cache clone, a false result aborts the whole
+  ## install; after runs in the installed version dir, a false result fails
+  ## the install after recording (the files already landed). Both fire per
+  ## package actually copied by this pass: skipped for already-installed
+  ## version dirs, develop checkouts, and a `--depsOnly` root.
+  ## `hasInstallHook` is an optional cheap presence probe so hookless
+  ## packages never pay the sequential pre-hook checkout; when nil, a
+  ## non-nil hook callback is always invoked.
   ## When `depsOnly` is true the requested package itself is skipped (no
   ## files, no record, no build) and only its dependency closure is installed;
   ## the root's direct deps are recorded as roots so pruning keeps them.
@@ -924,7 +947,7 @@ proc installPackage*(cfg: DatpkgrConfig, pkgName: string, pkgRef: string = "",
             result.add(v.getStr)
       let ex = manifest.extra
       let srcDirVal = if ex != nil and ex.hasKey("srcDir"): ex["srcDir"].getStr else: ""
-      jobs.add(InstallJob(idx: jobs.len, name: rp.name, cacheDir: cacheDir, verDir: verDir,
+      let job = InstallJob(idx: jobs.len, name: rp.name, cacheDir: cacheDir, verDir: verDir,
         refStr: meta.refStr, verStr: verStr, refresh: refresh,
         allowSubmodules: cfg.allowSubmodules, label: label,
         manifestPath: manifest.path, srcDir: srcDirVal,
@@ -932,7 +955,19 @@ proc installPackage*(cfg: DatpkgrConfig, pkgName: string, pkgRef: string = "",
         installFiles: getStrSeq(ex, "installFiles"),
         installExt: getStrSeq(ex, "installExt"),
         skipDirs: getStrSeq(ex, "skipDirs"),
-        skipFiles: getStrSeq(ex, "skipFiles")))
+        skipFiles: getStrSeq(ex, "skipFiles"))
+      if beforeInstallHook != nil and
+          (hasInstallHook == nil or hasInstallHook(job.name, job.cacheDir, true)):
+        # Pin the exact ref first (the probe above read the cache as-is), so
+        # the hook sees the tree being installed, modifiers included: files
+        # the hook generates in srcDir are picked up by the copy worker.
+        # A false result aborts the pass before any copy happens.
+        discard checkoutJob(job)
+        if not beforeInstallHook(job.name, job.cacheDir):
+          fail("before install hook failed for " & job.name & "; install aborted")
+          return false
+      jobs.add(job)
+    var hookFailed = false
     if jobs.len > 0:
       ensureHeader()
       var jobLabels = newSeq[string](jobs.len)
@@ -956,6 +991,21 @@ proc installPackage*(cfg: DatpkgrConfig, pkgName: string, pkgRef: string = "",
             cfg.notifySubmodules(jobs[i].name, jobs[i].cacheDir)
         else:
           warn("Failed to install " & jobs[i].name & " v" & jobs[i].verStr)
+      if afterInstallHook != nil:
+        # Sequential on the main thread (hooks share process-global env and
+        # display state). A failing after-hook fails the install overall
+        # (see the gate before buildHook) but the remaining after-hooks
+        # still run, and the record loop below still records what landed.
+        for i, ok in results:
+          if not ok:
+            continue
+          let job = jobs[i]
+          if hasInstallHook != nil and
+              not hasInstallHook(job.name, job.verDir, false):
+            continue
+          if not afterInstallHook(job.name, job.verDir):
+            hookFailed = true
+            warn("after install hook failed for " & job.name)
 
     for rp in resolution.packages:
       if depsOnly and rp.name == curName:
@@ -1018,6 +1068,8 @@ proc installPackage*(cfg: DatpkgrConfig, pkgName: string, pkgRef: string = "",
 
     cfg.pruneOrphans(verbose)
 
+    if hookFailed:
+      return false
     if doBuild and buildHook != nil and not depsOnly and not closureMode:
       if not buildHook(curName, rootMeta.refStr, backend):
         return false
