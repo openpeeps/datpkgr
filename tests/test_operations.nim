@@ -15,6 +15,14 @@ proc recordSubmod(name, dest: string) {.gcsafe.} =
 proc recordLog(level: LogLevel, msg: string) {.gcsafe.} =
   capturedLog.add(msg)
 
+var hookSeen {.threadvar.}: seq[string]
+var hookCfg {.threadvar.}: DatpkgrConfig
+
+proc recordAfterHook(name, installDir: string): bool =
+  hookSeen.add(name & "|" & $hookCfg.installedRecords(name).len &
+    "|" & $hookCfg.allInstalledPaths().len & "|" & installDir)
+  true
+
 suite "operations — pkgNameFromUrl":
   test "github https url":
     check pkgNameFromUrl("https://github.com/openpeeps/spry") == "spry"
@@ -291,6 +299,31 @@ suite "operations — requiredManifestFile":
     check not cfg.installPackage("badpkg", url = repo, verbose = false,
       suppressSummary = true)
     check cfg.installedRecords("badpkg").len == 0
+
+suite "operations — install hooks":
+  test "afterInstallHook runs after the install record lands":
+    # Regression: the hook block sat above the record loop, so on a fresh
+    # machine an installAfter body resolving deps through the installed DB
+    # (clue's nimscript getPaths) saw none of this pass's packages and
+    # failed with `cannot open file` for a just-copied dependency.
+    let cfg = tempCfg()
+    defer: cleanupCfg(cfg)
+    cfg.manifestParser = fakeParser
+    cfg.initDatpkgr()
+    hookCfg = cfg
+    let base = createTempDir("datpkgr_hook_", "")
+    defer: removeDir(base)
+    # Readme-only repo (no manifest file): the requested name is the
+    # package name, as in the requiredManifestFile suite above.
+    let repo = makeGitRepo(base, "hookpkg")
+    hookSeen = @[]
+    check cfg.installPackage("hookpkg", url = repo, verbose = false,
+      suppressSummary = true, afterInstallHook = recordAfterHook)
+    checkpoint hookSeen.join(", ")
+    check hookSeen.len == 1
+    check hookSeen[0].startsWith("hookpkg|1|1|")
+    check dirExists(hookSeen[0].split("|")[3])
+    check cfg.installedRecords("hookpkg").len == 1
 
 suite "operations — developPackage":
   test "a relative dir links the absolute checkout, not itself":

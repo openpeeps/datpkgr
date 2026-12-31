@@ -968,6 +968,8 @@ proc installPackage*(cfg: DatpkgrConfig, pkgName: string, pkgRef: string = "",
           return false
       jobs.add(job)
     var hookFailed = false
+    var copiedJobs: seq[InstallJob]
+    var copiedResults: seq[bool]
     if jobs.len > 0:
       ensureHeader()
       var jobLabels = newSeq[string](jobs.len)
@@ -976,6 +978,8 @@ proc installPackage*(cfg: DatpkgrConfig, pkgName: string, pkgRef: string = "",
       # Finish lines print in bulk after the join under `Resolved
       # packages:` — start events are replayed here post-join.
       let (results, progSeq) = runPool(jobs, installWorker)
+      copiedJobs = jobs
+      copiedResults = results
       if cfg.callbacks.onInstallStart != nil:
         # Replay start events post-join, resolving labels from our own jobs
         # (worker → main payloads are index-only by pool.nim contract).
@@ -991,21 +995,6 @@ proc installPackage*(cfg: DatpkgrConfig, pkgName: string, pkgRef: string = "",
             cfg.notifySubmodules(jobs[i].name, jobs[i].cacheDir)
         else:
           warn("Failed to install " & jobs[i].name & " v" & jobs[i].verStr)
-      if afterInstallHook != nil:
-        # Sequential on the main thread (hooks share process-global env and
-        # display state). A failing after-hook fails the install overall
-        # (see the gate before buildHook) but the remaining after-hooks
-        # still run, and the record loop below still records what landed.
-        for i, ok in results:
-          if not ok:
-            continue
-          let job = jobs[i]
-          if hasInstallHook != nil and
-              not hasInstallHook(job.name, job.verDir, false):
-            continue
-          if not afterInstallHook(job.name, job.verDir):
-            hookFailed = true
-            warn("after install hook failed for " & job.name)
 
     for rp in resolution.packages:
       if depsOnly and rp.name == curName:
@@ -1046,6 +1035,26 @@ proc installPackage*(cfg: DatpkgrConfig, pkgName: string, pkgRef: string = "",
       # (installPath still points to registry copy; develop link stays via isDevInstall)
       cfg.recordInstall(rp.name, verStr, deps, root = isRoot,
         features = feats, installPath = cfg.pkgsPath() / rp.name / verStr)
+
+    if afterInstallHook != nil:
+      # Sequential on the main thread (hooks share process-global env and
+      # display state). Runs after the record loop above: a failing
+      # after-hook fails the install overall (see the gate before
+      # buildHook) but the remaining after-hooks still run and what
+      # landed stays recorded. Recording first also means hooks that
+      # resolve the installed closure through the DB (clue's nimscript
+      # getPathsClause) see this pass's packages, e.g. dynasm for
+      # vancode's installAfter on a fresh machine.
+      for i, ok in copiedResults:
+        if not ok:
+          continue
+        let job = copiedJobs[i]
+        if hasInstallHook != nil and
+            not hasInstallHook(job.name, job.verDir, false):
+          continue
+        if not afterInstallHook(job.name, job.verDir):
+          hookFailed = true
+          warn("after install hook failed for " & job.name)
 
     # dedup labels globally (in case same pkg appears via multiple paths)
     var seenLbl = initHashSet[string]()
