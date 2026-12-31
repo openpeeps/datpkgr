@@ -14,18 +14,18 @@ nim	installWorker	datpkgr/operations.html#installWorker,InstallJob,Sender[Progre
 nim	resolveRootMeta	datpkgr/operations.html#resolveRootMeta,DatpkgrConfig,string,string	proc resolveRootMeta(cfg: DatpkgrConfig; name, sourceFilter: string): Option[PkgRef]		299
 nim	ensureDirectPackageRecord	datpkgr/operations.html#ensureDirectPackageRecord,DatpkgrConfig,string,string,string,string,string	proc ensureDirectPackageRecord(cfg: DatpkgrConfig;\n                          name, url, description, license: string; meth = "git")		317
 nim	installPackage	datpkgr/operations.html#installPackage,DatpkgrConfig,string,string,seq[string],string,VersionConstraint,string,string,proc(string,string,string),seq[ClosureRoot],proc(string,string),proc(string,string),proc(string,string,bool)	proc installPackage(cfg: DatpkgrConfig; pkgName: string; pkgRef: string = "";\n               refresh = false; features: seq[string] = @[]; verbose = true;\n               url = ""; doBuild = false; buildRelease = true;\n               buildDebug = false; constraint: VersionConstraint = VersionConstraint(\n    kind: vcAny, version: newVersion(0, 0, 0, "", "")); backend = "c";\n               sourceFilter: string = ""; buildHook: proc (pkgName: string;\n    preferRef: string; backend: string): bool = nil; suppressSummary = false;\n               depsOnly = false; showTree = true;\n               directRoots: seq[ClosureRoot] = @[]; beforeInstallHook: proc (\n    pkgName: string; srcDir: string): bool = nil; afterInstallHook: proc (\n    pkgName: string; installDir: string): bool = nil; hasInstallHook: proc (\n    pkgName: string; dir: string; before: bool): bool = nil): bool		342
-nim	isOutdatedUpdate	datpkgr/operations.html#isOutdatedUpdate,string,string	proc isOutdatedUpdate(installed, latest: string): bool		1126
-nim	UpdateItem	datpkgr/operations.html#UpdateItem	tuple UpdateItem		1139
-nim	updatePackageDetailed	datpkgr/operations.html#updatePackageDetailed,DatpkgrConfig,string	proc updatePackageDetailed(cfg: DatpkgrConfig; name: string; verbose = false): tuple[\n    ok: bool, updated: seq[UpdateItem]]		1144
-nim	updatePackage	datpkgr/operations.html#updatePackage,DatpkgrConfig,string	proc updatePackage(cfg: DatpkgrConfig; name: string; verbose = false): bool		1186
-nim	updateScopeNames	datpkgr/operations.html#updateScopeNames,DatpkgrConfig,seq[string]	proc updateScopeNames(cfg: DatpkgrConfig; directs: seq[string]): seq[string]		1189
-nim	updatePackagesDetailed	datpkgr/operations.html#updatePackagesDetailed,DatpkgrConfig,seq[string]	proc updatePackagesDetailed(cfg: DatpkgrConfig; names: seq[string]; verbose = false): tuple[\n    ok: bool, updated: seq[UpdateItem]]		1196
-nim	updatePackages	datpkgr/operations.html#updatePackages,DatpkgrConfig,seq[string]	proc updatePackages(cfg: DatpkgrConfig; names: seq[string]; verbose = false): bool		1297
-nim	updateAllPackages	datpkgr/operations.html#updateAllPackages,DatpkgrConfig,string	proc updateAllPackages(cfg: DatpkgrConfig; verbose = false; exePath = ""): bool		1301
-nim	developPackage	datpkgr/operations.html#developPackage,DatpkgrConfig,string	proc developPackage(cfg: DatpkgrConfig; dir: string; verbose = true): bool		1310
-nim	prunePackages	datpkgr/operations.html#prunePackages,DatpkgrConfig	proc prunePackages(cfg: DatpkgrConfig; verbose = true)		1354
-nim	fetchRegistry	datpkgr/operations.html#fetchRegistry,DatpkgrConfig	proc fetchRegistry(cfg: DatpkgrConfig): bool		1357
-nim	installedHasPackage	datpkgr/operations.html#installedHasPackage,DatpkgrConfig,string	proc installedHasPackage(cfg: DatpkgrConfig; pkgName: string): bool		1360
-nim	uninstallPackage	datpkgr/operations.html#uninstallPackage,DatpkgrConfig,string,string,proc(string)	proc uninstallPackage(cfg: DatpkgrConfig; pkgName: string; pkgVersion: string = "";\n                 confirm: proc (msg: string): bool = nil; verbose = true): bool		1387
-nim	versionsFor	datpkgr/operations.html#versionsFor,DatpkgrConfig,string	proc versionsFor(cfg: DatpkgrConfig; pkgName: string; refresh = false): seq[\n    DiscoveredVersion]		1457
+nim	isOutdatedUpdate	datpkgr/operations.html#isOutdatedUpdate,string,string	proc isOutdatedUpdate(installed, latest: string): bool		1135
+nim	UpdateItem	datpkgr/operations.html#UpdateItem	tuple UpdateItem		1148
+nim	updatePackageDetailed	datpkgr/operations.html#updatePackageDetailed,DatpkgrConfig,string	proc updatePackageDetailed(cfg: DatpkgrConfig; name: string; verbose = false): tuple[\n    ok: bool, updated: seq[UpdateItem]]		1153
+nim	updatePackage	datpkgr/operations.html#updatePackage,DatpkgrConfig,string	proc updatePackage(cfg: DatpkgrConfig; name: string; verbose = false): bool		1195
+nim	updateScopeNames	datpkgr/operations.html#updateScopeNames,DatpkgrConfig,seq[string]	proc updateScopeNames(cfg: DatpkgrConfig; directs: seq[string]): seq[string]		1198
+nim	updatePackagesDetailed	datpkgr/operations.html#updatePackagesDetailed,DatpkgrConfig,seq[string]	proc updatePackagesDetailed(cfg: DatpkgrConfig; names: seq[string]; verbose = false): tuple[\n    ok: bool, updated: seq[UpdateItem]]		1205
+nim	updatePackages	datpkgr/operations.html#updatePackages,DatpkgrConfig,seq[string]	proc updatePackages(cfg: DatpkgrConfig; names: seq[string]; verbose = false): bool		1306
+nim	updateAllPackages	datpkgr/operations.html#updateAllPackages,DatpkgrConfig,string	proc updateAllPackages(cfg: DatpkgrConfig; verbose = false; exePath = ""): bool		1310
+nim	developPackage	datpkgr/operations.html#developPackage,DatpkgrConfig,string	proc developPackage(cfg: DatpkgrConfig; dir: string; verbose = true): bool		1319
+nim	prunePackages	datpkgr/operations.html#prunePackages,DatpkgrConfig	proc prunePackages(cfg: DatpkgrConfig; verbose = true)		1363
+nim	fetchRegistry	datpkgr/operations.html#fetchRegistry,DatpkgrConfig	proc fetchRegistry(cfg: DatpkgrConfig): bool		1366
+nim	installedHasPackage	datpkgr/operations.html#installedHasPackage,DatpkgrConfig,string	proc installedHasPackage(cfg: DatpkgrConfig; pkgName: string): bool		1369
+nim	uninstallPackage	datpkgr/operations.html#uninstallPackage,DatpkgrConfig,string,string,proc(string)	proc uninstallPackage(cfg: DatpkgrConfig; pkgName: string; pkgVersion: string = "";\n                 confirm: proc (msg: string): bool = nil; verbose = true): bool		1396
+nim	versionsFor	datpkgr/operations.html#versionsFor,DatpkgrConfig,string	proc versionsFor(cfg: DatpkgrConfig; pkgName: string; refresh = false): seq[\n    DiscoveredVersion]		1466
 nimgrp	depname	datpkgr/operations.html#depName-procs-all	proc		29
